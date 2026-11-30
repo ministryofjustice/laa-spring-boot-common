@@ -20,7 +20,7 @@ ext.springBootDependencyManagementPluginVersion = "1.1.7"
 ext.gradleVersionsPluginVersion = "0.54.0"
 
 // checkstyle
-ext.checkstyleVersion = "10.26.0"
+ext.checkstyleVersion = "14.4.0"
 
 // com.adarshr:gradle-test-logger-plugin
 ext.testLoggerPluginVersion = "4.0.0"
