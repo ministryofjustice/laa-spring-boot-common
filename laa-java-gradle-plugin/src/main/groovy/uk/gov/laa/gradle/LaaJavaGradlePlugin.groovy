@@ -15,7 +15,7 @@ import org.gradle.testing.jacoco.plugins.JacocoPlugin
 class LaaJavaGradlePlugin implements Plugin<Project> {
 
     private static final String JAVA_VERSION = "25"
-    private static final String CHECKSTYLE_VERSION = "10.26.0"
+    private static final String CHECKSTYLE_VERSION = "14.4.0"
 
     @Override
     void apply(Project target) {
