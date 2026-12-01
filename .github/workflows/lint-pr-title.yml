@@ -7,4 +7,4 @@ on:
 
 jobs:
   lint-pr-title:
-    uses: ministryofjustice/laa-ccms-common-workflows/.github/workflows/lint-pr-title.yml@57f8d08c0cf807ea64fc121500669c4d3dada733 # v2.5.1
+    uses: ministryofjustice/laa-ccms-common-workflows/.github/workflows/lint-pr-title.yml@bd0a0f2bc7242cfde387787ac2f2671a0cf16d7b # v2.5.10
