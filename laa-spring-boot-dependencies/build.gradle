@@ -21,8 +21,9 @@ dependencies {
     api platform("org.springframework.boot:spring-boot-dependencies:$springBootVersion")
 
     constraints {
-        // Overrides Spring Boot's managed 42.7.14, which has several high/critical Snyk vulnerabilities.
+        // Override Spring Boot's managed versions, which have high/critical Snyk vulnerabilities.
         api 'org.postgresql:postgresql:42.7.15'
+        api 'commons-codec:commons-codec:1.23.0'
 
         project.project(':laa-spring-boot-starters').subprojects.each {
             api "${it.group}:${it.name}:${it.version}"
