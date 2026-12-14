@@ -20,7 +20,7 @@ dependencies {
     constraints {
         // spring-boot-gradle-plugin pulls in commons-lang3 3.16.0 (via commons-compress), which is vulnerable
         // to uncontrolled recursion (SNYK-JAVA-ORGAPACHECOMMONS-10734078).
-        implementation 'org.apache.commons:commons-lang3:3.21.0'
+        implementation 'org.apache.commons:commons-lang3:3.22.0'
     }
 
     testImplementation platform('org.junit:junit-bom:6.1.3')
