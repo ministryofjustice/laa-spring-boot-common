@@ -6,7 +6,7 @@ on:
 
 jobs:
   build-and-publish-snapshot:
-    uses: ministryofjustice/laa-ccms-common-workflows/.github/workflows/gradle-build-and-publish.yml@25b7d56398bcd5a2826b52cebcf1af04e776f59d # v2.5.11
+    uses: ministryofjustice/laa-ccms-common-workflows/.github/workflows/gradle-build-and-publish.yml@e23babd943a71b995edf55675c6bdc9a61d02415 # v2.5.12
     permissions:
       contents: write
       packages: write
