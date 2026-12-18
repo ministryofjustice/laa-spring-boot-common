@@ -21,6 +21,9 @@ dependencies {
         // spring-boot-gradle-plugin pulls in commons-lang3 3.16.0 (via commons-compress), which is vulnerable
         // to uncontrolled recursion (SNYK-JAVA-ORGAPACHECOMMONS-10734078).
         implementation 'org.apache.commons:commons-lang3:3.22.0'
+        // spring-boot-gradle-plugin pulls in jackson-databind 3.1.9 (via spring-boot-buildpack-platform),
+        // which is vulnerable to inefficient algorithmic complexity (SNYK-JAVA-TOOLSJACKSONCORE-24426172).
+        implementation 'tools.jackson.core:jackson-databind:3.1.10'
     }
 
     testImplementation platform('org.junit:junit-bom:6.1.3')
