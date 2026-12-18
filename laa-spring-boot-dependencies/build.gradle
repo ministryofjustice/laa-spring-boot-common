@@ -22,8 +22,9 @@ dependencies {
 
     constraints {
         // Override Spring Boot's managed versions, which have high/critical Snyk vulnerabilities.
-        api 'org.postgresql:postgresql:42.7.15'
         api 'commons-codec:commons-codec:1.23.0'
+        api 'tools.jackson.core:jackson-databind:3.1.10'
+        api 'com.fasterxml.jackson.core:jackson-databind:2.21.10'
 
         project.project(':laa-spring-boot-starters').subprojects.each {
             api "${it.group}:${it.name}:${it.version}"
