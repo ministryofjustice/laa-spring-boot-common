@@ -72,6 +72,8 @@ public class SecurityFilterChainAutoConfiguration {
    * @param endpointAccessManager endpoint role/scope access manager
    * @param jwtConverter JWT converter for authorities
    * @param authenticationManagerResolver optional JWT authentication manager resolver
+   * @param objectMapper writes the JSON error responses
+   * @param securityEventRecorder optional recorder that counts authentication failures and denials
    * @return configured filter chain
    * @throws Exception when security chain cannot be built
    */
@@ -84,8 +86,11 @@ public class SecurityFilterChainAutoConfiguration {
       JwtAuthenticationConverter jwtConverter,
       ObjectProvider<AuthenticationManagerResolver<HttpServletRequest>>
           authenticationManagerResolver,
-      ObjectMapper objectMapper)
+      ObjectMapper objectMapper,
+      ObjectProvider<SecurityEventRecorder> securityEventRecorder)
       throws Exception {
+    SecurityEventRecorder recorder =
+        securityEventRecorder.getIfAvailable(() -> SecurityEventRecorder.NONE);
     if (isApiKeyStarterPresent()) {
       httpSecurity.securityMatcher(bearerRequestMatcher());
     }
@@ -105,8 +110,9 @@ public class SecurityFilterChainAutoConfiguration {
         })
         .exceptionHandling(exceptionHandling ->
             exceptionHandling
-                .authenticationEntryPoint(new Oauth2AuthenticationEntryPoint(objectMapper))
-                .accessDeniedHandler(new Oauth2AccessDeniedHandler(objectMapper)))
+                .authenticationEntryPoint(
+                    new Oauth2AuthenticationEntryPoint(objectMapper, recorder))
+                .accessDeniedHandler(new Oauth2AccessDeniedHandler(objectMapper, recorder)))
         .oauth2ResourceServer(resourceServerConfigurer(
             authenticationManagerResolver.getIfAvailable(), jwtConverter));
 

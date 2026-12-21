@@ -17,10 +17,26 @@ import tools.jackson.databind.ObjectMapper;
 @Slf4j
 public class Oauth2AccessDeniedHandler implements AccessDeniedHandler {
 
+  static final String EVENT_TYPE = "AUTHORIZATION_DENIED";
+  static final String OUTCOME = "DENIED";
+
   private final ObjectMapper objectMapper;
+  private final SecurityEventRecorder recorder;
 
   public Oauth2AccessDeniedHandler(ObjectMapper objectMapper) {
+    this(objectMapper, SecurityEventRecorder.NONE);
+  }
+
+  /**
+   * Creates the handler.
+   *
+   * @param objectMapper writes the JSON response
+   * @param recorder counts each denied request
+   */
+  public Oauth2AccessDeniedHandler(ObjectMapper objectMapper, SecurityEventRecorder recorder) {
     this.objectMapper = objectMapper;
+    this.recorder = recorder;
+    recorder.register(EVENT_TYPE, OUTCOME);
   }
 
   @Override
@@ -36,8 +52,8 @@ public class Oauth2AccessDeniedHandler implements AccessDeniedHandler {
     response.getWriter().write(objectMapper.writeValueAsString(problemDetail));
 
     log.atInfo()
-        .addKeyValue(SecurityEventFields.EVENT_TYPE, "AUTHORIZATION_DENIED")
-        .addKeyValue(SecurityEventFields.OUTCOME, "DENIED")
+        .addKeyValue(SecurityEventFields.EVENT_TYPE, EVENT_TYPE)
+        .addKeyValue(SecurityEventFields.OUTCOME, OUTCOME)
         .addKeyValue(
             SecurityEventFields.EVENT_DETAIL, request.getMethod() + " " + request.getRequestURI())
         .addKeyValue(SecurityEventFields.HTTP_METHOD, request.getMethod())
@@ -47,5 +63,6 @@ public class Oauth2AccessDeniedHandler implements AccessDeniedHandler {
             request.getMethod(),
             request.getRequestURI(),
             message);
+    recorder.record(EVENT_TYPE, OUTCOME);
   }
 }
