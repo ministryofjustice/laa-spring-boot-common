@@ -111,6 +111,36 @@ authorization, such as checking whether the signed-in user can access a specific
 author or book, must be implemented separately in the application. For app-only M2M access, the
 role normally authorizes the calling application rather than an individual user.
 
+## Security event metrics
+
+The starter logs every rejected request as a structured security event: `AUTHENTICATION_FAILURE`
+(outcome `FAILURE`) for a missing or invalid token, and `AUTHORIZATION_DENIED` (outcome `DENIED`)
+for a token without the role or scope an endpoint needs. It can also count them, so you can alert
+on a spike. Counting is off by default and needs Micrometer, which Spring Boot Actuator provides.
+
+```yaml
+laa:
+  springboot:
+    starter:
+      oauth2:
+        security-events:
+          metrics:
+            enabled: true
+            # Optional. Prometheus exposes security.events as security_events_total.
+            name: security.events
+```
+
+The counter is tagged with `event_type` and `outcome`, and both series start at zero, so the first
+event shows as an increase. To count your own security events in the same metric, inject the
+recorder and fall back to a no-op when counting is off:
+
+```java
+public MySecurityEventLogger(ObjectProvider<SecurityEventRecorder> recorder) {
+  this.recorder = recorder.getIfAvailable(() -> SecurityEventRecorder.NONE);
+  this.recorder.register("INPUT_REJECTED", "DENIED");
+}
+```
+
 ## Mocking auth in tests
 
 The starter includes `StubJwtDecoder` and `StubJwtToken` test helpers under:

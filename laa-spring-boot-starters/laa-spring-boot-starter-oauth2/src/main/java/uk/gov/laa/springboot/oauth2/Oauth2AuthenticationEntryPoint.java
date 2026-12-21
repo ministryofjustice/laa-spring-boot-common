@@ -18,12 +18,27 @@ import tools.jackson.databind.ObjectMapper;
 @Slf4j
 public class Oauth2AuthenticationEntryPoint implements AuthenticationEntryPoint {
 
+  static final String EVENT_TYPE = "AUTHENTICATION_FAILURE";
+  static final String OUTCOME = "FAILURE";
   private static final String UNAUTHORIZED_MESSAGE = "Unauthorized";
 
   private final ObjectMapper objectMapper;
+  private final SecurityEventRecorder recorder;
 
   public Oauth2AuthenticationEntryPoint(ObjectMapper objectMapper) {
+    this(objectMapper, SecurityEventRecorder.NONE);
+  }
+
+  /**
+   * Creates the entry point.
+   *
+   * @param objectMapper writes the JSON response
+   * @param recorder counts each authentication failure
+   */
+  public Oauth2AuthenticationEntryPoint(ObjectMapper objectMapper, SecurityEventRecorder recorder) {
     this.objectMapper = objectMapper;
+    this.recorder = recorder;
+    recorder.register(EVENT_TYPE, OUTCOME);
   }
 
   @Override
@@ -38,8 +53,8 @@ public class Oauth2AuthenticationEntryPoint implements AuthenticationEntryPoint 
     response.getWriter().write(objectMapper.writeValueAsString(problemDetail));
 
     log.atInfo()
-        .addKeyValue(SecurityEventFields.EVENT_TYPE, "AUTHENTICATION_FAILURE")
-        .addKeyValue(SecurityEventFields.OUTCOME, "FAILURE")
+        .addKeyValue(SecurityEventFields.EVENT_TYPE, EVENT_TYPE)
+        .addKeyValue(SecurityEventFields.OUTCOME, OUTCOME)
         .addKeyValue(SecurityEventFields.EVENT_DETAIL, failureDetail(authException))
         .addKeyValue(SecurityEventFields.HTTP_METHOD, request.getMethod())
         .addKeyValue(SecurityEventFields.PATH, request.getRequestURI())
@@ -48,6 +63,7 @@ public class Oauth2AuthenticationEntryPoint implements AuthenticationEntryPoint 
             request.getMethod(),
             request.getRequestURI(),
             authException.getMessage());
+    recorder.record(EVENT_TYPE, OUTCOME);
   }
 
   private static String failureDetail(AuthenticationException authException) {
