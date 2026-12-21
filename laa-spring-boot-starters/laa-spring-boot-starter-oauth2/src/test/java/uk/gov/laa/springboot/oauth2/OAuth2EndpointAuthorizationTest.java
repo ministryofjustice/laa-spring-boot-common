@@ -3,6 +3,8 @@ package uk.gov.laa.springboot.oauth2;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.hamcrest.Matchers.startsWith;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -35,6 +37,16 @@ class Oauth2EndpointAuthorizationTest {
         .andExpect(status().is(HttpStatus.UNAUTHORIZED.value()))
         .andExpect(jsonPath("$.status").value(HttpStatus.UNAUTHORIZED.value()))
         .andExpect(jsonPath("$.title").value(HttpStatus.UNAUTHORIZED.getReasonPhrase()))
+        .andExpect(jsonPath("$.detail").value("Unauthorized"));
+  }
+
+  @Test
+  void protectedEndpointWithAnUnknownTokenIsUnauthorized() throws Exception {
+    mockMvc.perform(get("/resource1/requires-group1-role")
+            .header(HttpHeaders.AUTHORIZATION, "Bearer not-a-known-token"))
+        .andExpect(status().is(HttpStatus.UNAUTHORIZED.value()))
+        .andExpect(header().string(HttpHeaders.WWW_AUTHENTICATE, startsWith("Bearer")))
+        .andExpect(jsonPath("$.status").value(HttpStatus.UNAUTHORIZED.value()))
         .andExpect(jsonPath("$.detail").value("Unauthorized"));
   }
 

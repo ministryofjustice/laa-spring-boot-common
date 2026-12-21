@@ -9,6 +9,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ProblemDetail;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
+import org.springframework.security.oauth2.server.resource.web.BearerTokenAuthenticationEntryPoint;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import tools.jackson.databind.ObjectMapper;
 
@@ -24,6 +25,8 @@ public class Oauth2AuthenticationEntryPoint implements AuthenticationEntryPoint 
 
   private final ObjectMapper objectMapper;
   private final SecurityEventRecorder recorder;
+  private final BearerTokenAuthenticationEntryPoint bearerChallenge =
+      new BearerTokenAuthenticationEntryPoint();
 
   public Oauth2AuthenticationEntryPoint(ObjectMapper objectMapper) {
     this(objectMapper, SecurityEventRecorder.NONE);
@@ -44,8 +47,8 @@ public class Oauth2AuthenticationEntryPoint implements AuthenticationEntryPoint 
   @Override
   public void commence(HttpServletRequest request, HttpServletResponse response,
                        AuthenticationException authException) throws IOException {
-    HttpStatus status = HttpStatus.UNAUTHORIZED;
-    response.setStatus(status.value());
+    bearerChallenge.commence(request, response, authException);
+    HttpStatus status = HttpStatus.valueOf(response.getStatus());
     response.setContentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE);
 
     ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(status, UNAUTHORIZED_MESSAGE);

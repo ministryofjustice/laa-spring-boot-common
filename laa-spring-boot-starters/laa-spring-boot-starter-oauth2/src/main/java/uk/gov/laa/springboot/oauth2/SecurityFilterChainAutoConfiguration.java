@@ -91,6 +91,8 @@ public class SecurityFilterChainAutoConfiguration {
       throws Exception {
     SecurityEventRecorder recorder =
         securityEventRecorder.getIfAvailable(() -> SecurityEventRecorder.NONE);
+    Oauth2AuthenticationEntryPoint entryPoint =
+        new Oauth2AuthenticationEntryPoint(objectMapper, recorder);
     if (isApiKeyStarterPresent()) {
       httpSecurity.securityMatcher(bearerRequestMatcher());
     }
@@ -110,19 +112,20 @@ public class SecurityFilterChainAutoConfiguration {
         })
         .exceptionHandling(exceptionHandling ->
             exceptionHandling
-                .authenticationEntryPoint(
-                    new Oauth2AuthenticationEntryPoint(objectMapper, recorder))
+                .authenticationEntryPoint(entryPoint)
                 .accessDeniedHandler(new Oauth2AccessDeniedHandler(objectMapper, recorder)))
         .oauth2ResourceServer(resourceServerConfigurer(
-            authenticationManagerResolver.getIfAvailable(), jwtConverter));
+            authenticationManagerResolver.getIfAvailable(), jwtConverter, entryPoint));
 
     return httpSecurity.build();
   }
 
   private Customizer<OAuth2ResourceServerConfigurer<HttpSecurity>> resourceServerConfigurer(
       AuthenticationManagerResolver<HttpServletRequest> authenticationManagerResolver,
-      JwtAuthenticationConverter jwtConverter) {
+      JwtAuthenticationConverter jwtConverter,
+      Oauth2AuthenticationEntryPoint entryPoint) {
     return oauth2 -> {
+      oauth2.authenticationEntryPoint(entryPoint);
       if (authenticationManagerResolver != null) {
         oauth2.authenticationManagerResolver(authenticationManagerResolver);
       } else {
