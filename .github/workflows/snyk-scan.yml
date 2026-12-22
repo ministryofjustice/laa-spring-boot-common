@@ -33,7 +33,7 @@ jobs:
   snyk-scan:
     needs: gate
     if: needs.gate.outputs.run == 'true'
-    uses: ministryofjustice/laa-reusable-github-actions/.github/workflows/snyk-sca-scan.yml@b5dea0b915de80b882754558754e1438a1775531 # v0.2.5
+    uses: ministryofjustice/laa-reusable-github-actions/.github/workflows/snyk-sca-scan.yml@8ba147bb28eee2430d0501c836c86da38f9a703f # v0.3.0
     permissions:
       contents: read
       security-events: write
